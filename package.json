@@ -1,0 +1,15 @@
+{
+  "name": "md-front-desk-demo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Digital Front Desk demo (internal), Mahoney Digital",
+  "scripts": {
+    "build": "esbuild src/app.js --bundle --minify --splitting --format=esm --outdir=public"
+  },
+  "dependencies": {
+    "@nuancelabs/js-sdk": "~0.40.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
