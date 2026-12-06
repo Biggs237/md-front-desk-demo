@@ -1,5 +1,19 @@
 const MAX_SECONDS = 300; // session length cap: 5 minutes
 
+const PERSONAS = {
+  casey: {
+    name: "Casey",
+    greet: "Greet the caller as the Digital Front Desk for Riverside Home Services, mention in one short phrase that this is a demo, and ask how you can help.",
+    body: null,
+  },
+  md: {
+    name: "Taylor",
+    greet: "Greet the caller as the demo front desk assistant for Mahoney Digital, mention in one short phrase that this is a preview demo, and ask how you can help.",
+    body: JSON.stringify({ persona: "md" }),
+  },
+};
+const persona = PERSONAS[document.body.dataset.persona] || PERSONAS.casey;
+
 const $ = (s) => document.querySelector(s);
 const video = $("#avatar-video");
 const audio = $("#avatar-audio");
@@ -19,7 +33,7 @@ function addLine(who, text) {
   const p = document.createElement("p");
   p.className = "line " + who;
   const b = document.createElement("b");
-  b.textContent = who === "agent" ? "Casey" : "You";
+  b.textContent = who === "agent" ? persona.name : "You";
   p.append(b, document.createTextNode(" " + text));
   transcript.append(p);
   transcript.scrollTop = transcript.scrollHeight;
@@ -38,7 +52,9 @@ async function build() {
   const c = createNuanceConversation({
     token: async () => {
       const code = codeInput.value.trim();
-      const res = await fetch("/api/session", { method: "POST", headers: { "x-demo-code": code } });
+      const headers = { "x-demo-code": code };
+      if (persona.body) headers["Content-Type"] = "application/json";
+      const res = await fetch("/api/session", { method: "POST", headers, body: persona.body || undefined });
       if (!res.ok) {
         let msg = "Could not start a conversation.";
         try { msg = (await res.json()).error || msg; } catch (_) {}
@@ -54,17 +70,17 @@ async function build() {
 
   c.onChange((event) => {
     switch (event.type) {
-      case "avatar-preparing": setStatus("Casey is getting ready. This can take up to 30 seconds."); break;
+      case "avatar-preparing": setStatus(persona.name + " is getting ready. This can take up to 30 seconds."); break;
       case "join-slow": setStatus("Still connecting. A VPN or privacy setting can block calls."); break;
       case "tracks-changed":
         c.avatar.videoTrack?.attach(video);
         c.avatar.audioTrack?.attach(audio);
         break;
       case "avatar-presented":
-        setStatus("Connected. Say hello, or wait for Casey to greet you.");
+        setStatus("Connected. Say hello, or wait for " + persona.name + " to greet you.");
         void c.sendInterfaceEvent({
           type: "response.create",
-          response: { instructions: "Greet the caller as the Digital Front Desk for Riverside Home Services, mention in one short phrase that this is a demo, and ask how you can help." },
+          response: { instructions: persona.greet },
         });
         break;
       case "session-ended":
@@ -73,6 +89,26 @@ async function build() {
         setRunning(false);
         break;
       default: break;
+    }
+  });
+
+  // Lead capture tool. Only called when the server mints a token with the tool, which
+  // happens only when LEAD_CAPTURE_ENABLED=true. Otherwise this never fires.
+  c.onToolCall(async (call) => {
+    if (call.name !== "capture_lead") {
+      await c.sendToolResult(call.callId, { error: { message: "Unknown tool" } });
+      return;
+    }
+    try {
+      const res = await fetch("/api/capture", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-demo-code": codeInput.value.trim() },
+        body: JSON.stringify(call.arguments || {}),
+      });
+      if (!res.ok) throw new Error("capture " + res.status);
+      await c.sendToolResult(call.callId, { ok: true, message: "Passed along." });
+    } catch (_) {
+      await c.sendToolResult(call.callId, { error: { message: "Could not pass it along" } });
     }
   });
 

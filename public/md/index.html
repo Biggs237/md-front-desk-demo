@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Front desk preview | Mahoney Digital</title>
+  <meta name="description" content="Preview of a talking front desk for Mahoney Digital.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-persona="md">
+  <header class="topbar">
+    <span class="brand">Mahoney Digital</span>
+    <span class="badge">Preview</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Front desk preview for Mahoney Digital</h1>
+      <p class="sub">Talk to Taylor, a demo front desk assistant. Taylor answers questions about what Mahoney Digital does and takes your name, business, contact details and what you need.</p>
+      <p class="note"><strong>Preview only.</strong> This page is not live on the Mahoney Digital website. Taylor is a virtual demo assistant. Details you give are not sent to anyone, so for a real request use the email or phone number in the footer.</p>
+    </section>
+
+    <section class="stage" id="stage" aria-label="Conversation">
+      <div class="video-wrap">
+        <video id="avatar-video" autoplay playsinline></video>
+        <audio id="avatar-audio" autoplay></audio>
+        <div class="placeholder" aria-hidden="true">
+          <div class="mark">MD</div>
+          <div>Mahoney Digital</div>
+          <div class="small">Front desk preview</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label for="code">Demo access code</label>
+        <input id="code" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Enter the code">
+        <button type="button" id="start" class="btn primary">Start conversation</button>
+        <button type="button" id="hang-up" class="btn secondary" hidden>Hang up</button>
+        <p id="status" class="status" role="status" aria-live="polite">Ready when you are. Your browser will ask for the microphone.</p>
+        <p class="small">Each conversation stops after 5 minutes.</p>
+      </div>
+    </section>
+
+    <section class="transcript-wrap">
+      <h2>What was said</h2>
+      <div id="transcript" class="transcript" aria-live="polite"></div>
+    </section>
+
+    <section class="try">
+      <h2>Things to try</h2>
+      <ul>
+        <li>Ask what kinds of websites Mahoney Digital builds and where it works.</li>
+        <li>Ask about monthly care or the free website check.</li>
+        <li>Say you want a callback, then give a name, business, contact details and what you need.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Mahoney Digital, veteran-owned and based in Chillicothe, Ohio. Email <a href="mailto:hello@mahoneydigital.net">hello@mahoneydigital.net</a> or call <a href="tel:+17405308790">(740) 530-8790</a>.</p>
+  </footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
